@@ -45,33 +45,36 @@ rem java -jar jenkins.war
 Скопировать существующий проетк git, для этого необхоимо знать путь к проекту. 
 Скопировать файл базы данных хранилища 1cv8ddb.1CD. Если хранилище и jenkins на одном компьютере, то можно и не копировать. 
 Запустить одну коммандную строку и дождаться завершения. Примеры командной строки можно посмотреть на [github](https://github.com/pumbaEO/v83unpack/wiki/%D0%9F%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D1%8B-%D0%BA%D0%BE%D0%BC%D0%BC%D0%B0%D0%BD%D0%B4%D0%BD%D0%BE%D0%B9-%D1%81%D1%82%D1%80%D0%BE%D0%BA%D0%B8) , в частности смотрим на пример комманды для синхронизации: 
-`C:\Program Files\1cv82\8.2.15.319\bin\1cv8.exe ENTERPRISE /F"C:\Users\admin\.jenkins\workspace\runTest1C\build\ibService" /Nadmin /P1 /DisableStartupMessages /Execute"C:\Users\admin\temp\ВыгрузкаКонфигураций.epf" /C"sync1ctogit;patchRepo;C:\1c8ddb.1cd;patchOut;C:\repo\git\src;auto;out;C:\Users\admin\.jenkins\workspace\runTest1C\outExport.txt;"
-`
+```
+C:\Program Files\1cv82\8.2.15.319\bin\1cv8.exe ENTERPRISE /F"C:\Users\admin\.jenkins\workspace\runTest1C\build\ibService" /Nadmin /P1 /DisableStartupMessages /Execute"C:\Users\admin\temp\ВыгрузкаКонфигураций.epf" /C"sync1ctogit;patchRepo;C:\1c8ddb.1cd;patchOut;C:\repo\git\src;auto;out;C:\Users\admin\.jenkins\workspace\runTest1C\outExport.txt;"
+```
 Если внимательно посмотреть на пример комманды, то можно увидеть, что у нас есть неопределенность с некоторыми путями: 
-`
+```
 Execute"C:\Users\admin\temp\ВыгрузкаКонфигураций.epf"
-`
+```
 Путь к внешней обработке. Решается очень просто, в настройках задачи в разделе "_Multiple SCMs_", добавляем новую запись с видом git, указываем путь  `https://github.com/pumbaEO/v83unpack.git` после настройки "Branches to build" есть кнопка "Расширенные", нажимаем и указываем  в поле "Local subdirectory for repo (optional)" наименование папки, у меня *v83unpack* , в результате работы в папке *workspace* будет созданна папка v83unpack с самой последней версией v83unpack. Теперь путь можно указать как :
-`Execute"%WORKSPACE%\v83unpack\ВыгрузкаКонфигураций.epf"
-` 
+```
+Execute"%WORKSPACE%\v83unpack\ВыгрузкаКонфигураций.epf"
+```
 Переменная %WORKSPACE% содержит в себе полный путь к папке с рабочим каталогом в котором будет происходить вся работа. 
 
 Дополнительно нам необходимо определить каталог с исходным кодом разобранной 1С конфигурации. Для этого в разделе "_Multiple SCMs_" добавляем еще один проект git и указываем путь к нашей папке, например по пути "r:\git\testsync1ctoGit" я предварительно создал git репозиторий. Указываю путь `r:\git\testsync1ctoGit` в "Local subdirectory for repo (optional)" указываю папку `src`
 
 В результате получается такая строка запуска: 
-`
-C:\Program Files\1cv82\8.2.15.319\bin\1cv8.exe ENTERPRISE /F"%WORKSPACE%\build\ibService" /Nadmin /P1 /DisableStartupMessages /Execute"%WORKSPACE%\v83unpack\ВыгрузкаКонфигураций.epf" /C"sync1ctogit;patchRepo;%WORKSPACE%\1c8ddb.1cd;patchOut;%WORKSPACE%\src;auto;out;%WORKSPACE%\outExport.txt;"`
+```
+C:\Program Files\1cv82\8.2.15.319\bin\1cv8.exe ENTERPRISE /F"%WORKSPACE%\build\ibService" /Nadmin /P1 /DisableStartupMessages /Execute"%WORKSPACE%\v83unpack\ВыгрузкаКонфигураций.epf" /C"sync1ctogit;patchRepo;%WORKSPACE%\1c8ddb.1cd;patchOut;%WORKSPACE%\src;auto;out;%WORKSPACE%\outExport.txt;"
+```
 
 Вспоминаем, у нас сейчас добавленно 2 репозитария, один служебный v83unpack и наш репозитарий для синхронизации в папках v83unpack и src . 
-Для успешного запуска нам необходимо указать путь к базе хранилища 1С , полный путь `patchRepo;%WORKSPACE%\1c8ddb.1cd` , в моем нашем случаии мы предварительно копируем * *.1cd * файл в каталог с проектом. 
+Для успешного запуска нам необходимо указать путь к базе хранилища 1С , полный путь `patchRepo;%WORKSPACE%\1c8ddb.1cd` , в моем нашем случаии мы предварительно копируем ****.1cd* файл в каталог с проектом. 
 Так же необходимо указать путь к сервисной базе. Сервисная база необходима только для запуска внешней обработки, я использую файловый варинат, созданный на основании "Инструменты разработчика". 
 
 Итак все готово, для запуска. Итоговая командная строка получилась: 
-`
+```
 chcp 1251
 C:\Program Files\1cv82\8.2.15.319\bin\1cv8.exe ENTERPRISE /F"%WORKSPACE%\build\ibService" /Nadmin /P1 /DisableStartupMessages /Execute"%WORKSPACE%\v83unpack\ВыгрузкаКонфигураций.epf" /C"sync1ctogit;patchRepo;%WORKSPACE%\1c8ddb.1cd;patchOut;%WORKSPACE%\src;auto;out;%WORKSPACE%\outExport.txt;
 
-`
+```
 в jenkins добавляем "Добавить шаг сборки" из выпадающего списка выбираем "Выполнить команду windows" и вставляем полученную строчку. Сохраняем, можно пробовать запускать задание. 
 
 Таким образом, с вызовом определенных команд в дальнейшем можно настраивать переодичность запуска и т.д. 
