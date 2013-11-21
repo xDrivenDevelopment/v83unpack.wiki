@@ -17,8 +17,8 @@ Jenkins будем использовать как сервер для запу�
 
 ```
 
-cd /d D:\work\jenkins
-set JENKINS_HOME=D:\work\jenkins
+cd /d D:\Builds\jenkins
+set JENKINS_HOME=D:\Builds\jenkins
 start /MIN java -jar jenkins.war
 rem java -jar jenkins.war
 
