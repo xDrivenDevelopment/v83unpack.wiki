@@ -122,4 +122,4 @@ C:\Program Files\1cv82\8.2.15.319\bin\1cv8.exe ENTERPRISE /F"%WORKSPACE%\build\i
 
 Таким образом, с вызовом определенных команд в дальнейшем можно настраивать периодичность запуска и т.д. 
 
-[jenkinsMatrixRoleSettings]: url/to/image  "Optional title attribute"
+[jenkinsmatrixrolesettings]: ./jenkinsmatrixrolesettings.png  "Optional title attribute"
